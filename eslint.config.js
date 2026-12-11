@@ -65,6 +65,26 @@ export default [
         },
       ],
 
+      // Flags custom future-task comments in VS Code's Problems tab
+      "no-warning-comments": [
+        "warn", // Change to "error" if you want red squiggles instead of yellow
+        {
+          terms: [
+            "@todo",
+            "@revisit",
+            "@changethis",
+            "@fixme",
+            "@fixme-s1",
+            "@fixme-s2",
+            "@fixme-s3",
+            "@fixme-s4",
+          ],
+          location: "start",
+        },
+      ],
+      // errors out when using == anywhere in codebase except for null compares as == handles both undefined and null cases
+      eqeqeq: ["error", "always", { null: "ignore" }],
+
       ...prettier.rules,
     },
   },

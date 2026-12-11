@@ -18,15 +18,16 @@ import {
   QueryFailedError,
   Repository,
 } from "typeorm";
-import z from "zod";
 
 import { AppLogger } from "./logger.service.js";
+import { AppDataSource } from "../data-source.js";
 import { RecordStatus } from "../enums/enum.js";
 import { GenerateTransactionsView } from "../model/generate-transactions.view.js";
 import { OneTimeOperation } from "../model/one-time-operation.entity.js";
 import { Operations } from "../model/operations.entity.js";
 import { Transaction } from "../model/transaction.entity.js";
 import {
+  createTransactionTypes,
   deleteOperationTypes,
   deleteOtoTypes,
   deleteTransactionTypes,
@@ -40,10 +41,7 @@ import {
   updateTransactionTypes,
 } from "../types/app/types.js";
 import { AppError } from "../utils/error.util.js";
-import {
-  createTransactionSchema,
-  transactionMainSchema,
-} from "../validators/transaction.schema.js";
+import { safeChunkInsert } from "../utils/safeChunkInsert.util.js";
 
 export class TransactionService {
   private logger: Logger;
@@ -168,21 +166,15 @@ export class TransactionService {
   //   }
   // }
 
-  async createTransaction(
-    data: z.infer<typeof createTransactionSchema>,
-  ): Promise<z.infer<typeof transactionMainSchema>[]> {
+  async createTransaction(data: createTransactionTypes) {
     try {
-      const transactions = await this.transactionRepository.insert(data);
+      const transactions = await safeChunkInsert(
+        AppDataSource,
+        Transaction,
+        data,
+      );
 
-      // // 2. Attach any database-generated IDs
-      // const insertedRows = data.map((item, index) => ({
-      //   ...item,
-      //   id:
-      //     transactions.identifiers[index]?.["id"] ??
-      //     (item as Record<string, unknown>)["id"],
-      // }));
-
-      return z.array(transactionMainSchema).parse(transactions);
+      return transactions;
     } catch (error: unknown) {
       if (error instanceof QueryFailedError) {
         const driverErrorCode = error.driverError.code as string;

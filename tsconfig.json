@@ -1,11 +1,12 @@
 {
   "compilerOptions": {
-    "target": "ES2020", //Can Use ESNext if wanna keep updated with whatever TS updates keep outputing with ES standard changes instead of targetting any specific EcmaScript version.
+    "target": "esnext", //Can Use ESNext if wanna keep updated with whatever TS updates keep outputing with ES standard changes instead of targetting any specific EcmaScript version.
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rootDir": "./src/",
+    "removeComments": true, // removes comments from build keeps license /*! ... */ Comments though.
     // "baseUrl": "./src",
     "paths": {
       "types/*": ["./src/types/*"],
@@ -13,7 +14,11 @@
       "controllers/*": ["./src/controllers/*"],
       "middlewares/*": ["./src/middlewares/*"],
       "config/*": ["./src/config/*"],
-      "services/*": ["./src/services/*"]
+      "services/*": ["./src/services/*"],
+      "enums/*": ["./src/enums/*"],
+      "model/*": ["./src/model/*"],
+      "validators/*": ["./src/validators/*"],
+      "utils/*": ["./src/utils/*"]
     },
     "typeRoots": ["./types", "./node_modules/@types"],
     "types": ["node"],
@@ -22,6 +27,7 @@
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "erasableSyntaxOnly": true,
     // "allowImportingTsExtensions": true,
     // "emitDeclarationOnly": true,
     // "declaration": true, // Only needed if publishing a library so that .d.ts files are generated for other's references.
@@ -39,7 +45,10 @@
     "noFallthroughCasesInSwitch": true, // Report errors for fallthrough cases in switch statements
     "noImplicitOverride": true, // Ensure methods overriding base class methods are explicitly marked with 'override'
     "noPropertyAccessFromIndexSignature": true, // Enforce index signatures for property access
-    "noUncheckedIndexedAccess": true // Add 'undefined' to the type of indexed access
+    "noUncheckedIndexedAccess": true, // Add 'undefined' to the type of indexed access
+    "noUncheckedSideEffectImports": true, // checks if imports are actuall importing anything
+    "allowUnreachableCode": false, // warns for unreachable code.
+    "allowUnusedLabels": false // warns for unused labels.
   },
   "include": ["./src/**/*.ts"],
   "exclude": ["./node_modules"]

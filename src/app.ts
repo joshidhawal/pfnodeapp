@@ -1,6 +1,5 @@
 import { Server } from "http";
 
-import compression from "compression";
 import cors from "cors";
 import express from "express";
 
@@ -42,7 +41,7 @@ app.use(
 // Body Parsers with strict size limits to prevent payload DoS attacks
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
-app.use(compression());
+// app.use(compression()); -- Compression will be handled in NGNIX Layer for better efficiency.
 app.use(perfLogger);
 // app.use(httpLogger); // pino logging all requests
 
@@ -68,7 +67,6 @@ app.use("/api/accounts", accountRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/budget", budgetRoutes);
 app.use("/api/transaction", transactionRoutes);
-// app.use("/api/acgrp", acGroupRoutes);
 
 // Error handler
 app.use(errorHandler);

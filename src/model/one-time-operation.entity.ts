@@ -10,6 +10,8 @@ import {
 import { Account } from "./account.entity.js";
 import { BaseEntity } from "./base.entity.js";
 import { User } from "./user.entity.js";
+import { RecordStatus } from "../enums/enum.js";
+import { round4 } from "../utils/math.util.js";
 
 @Entity("one_time_operation")
 @Unique(["operationId"])
@@ -43,9 +45,9 @@ export class OneTimeOperation extends BaseEntity {
     scale: 4,
     transformer: {
       // What goes to the DB (keep as is or stringify)
-      to: (value: number) => value,
+      to: (value: number) => round4(value),
       // What comes out of the DB (automatically parse into a number)
-      from: (value: string) => (value ? parseFloat(value) : 0),
+      from: (value: string) => (value ? round4(parseFloat(value)) : 0),
     },
   })
   operatingAmount!: number;
@@ -53,6 +55,6 @@ export class OneTimeOperation extends BaseEntity {
   @Column({ name: "operation_date", type: "timestamptz" })
   operationDate!: Date;
 
-  @Column({ name: "status", length: 1 })
+  @Column({ name: "status", length: 1, default: RecordStatus.NEW })
   status!: string;
 }

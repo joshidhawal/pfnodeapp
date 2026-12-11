@@ -2,22 +2,20 @@ import express from "express";
 
 import {
   createAccount,
-  deleteAccountById,
-  getAccountById,
-  getAllAccounts,
-  updateAccountBalance,
-  updateAccountById,
-} from "../controllers/account.controller.js";
-import {
   createAccountGroup,
+  deleteAccountById,
   deleteAccountGroup,
   deleteAcGroupInfo,
+  getAccountById,
   getAccountGroup,
   getAcGroupInfo,
+  getAllAccounts,
   getAllAcGroupInfo,
+  updateAccountBalance,
+  updateAccountById,
   updateAccountGroup,
   updateAcGroupInfo,
-} from "../controllers/accountGroup.controller.js";
+} from "../controllers/account.controller.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 const router = express.Router();
 

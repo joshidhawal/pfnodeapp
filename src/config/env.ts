@@ -48,5 +48,5 @@ if (!parsedEnv.success) {
   process.exit(1);
 }
 
-export const config: Config = parsedEnv.data;
+const config: Config = parsedEnv.data;
 export default config;

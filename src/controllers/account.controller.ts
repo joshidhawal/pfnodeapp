@@ -1,17 +1,13 @@
 import { Request, Response } from "express";
 
-import { AppDataSource } from "../data-source.js";
 import { RecordStatus } from "../enums/enum.js";
 import { validateRequest } from "../middlewares/validate.middleware.js";
-import { AccountGroupInfo } from "../model/account-groups-info.entity.js";
-import { AccountGroups } from "../model/account-groups.entity.js";
-import { Account } from "../model/account.entity.js";
-import { AccountService } from "../services/account.service.js";
+import { accountService } from "../serviceContainer.js";
 import { AppLogger } from "../services/logger.service.js";
 import { AccountTypes } from "../types/app/types.js";
-import { catchAsync } from "../utils/catchAsync.js";
-import { generateNewID } from "../utils/generateID.js";
-import { sendResponseJSON } from "../utils/send-res.util.js";
+import { catchAsync } from "../utils/catchAsync.util.js";
+import { generateNewID } from "../utils/generateID.util.js";
+import { sendResponseJSON } from "../utils/sendRes.util.js";
 import {
   createAccountSchema,
   deleteAccountByIdSchema,
@@ -30,11 +26,11 @@ import {
   updateAcGroupInfoSchema,
 } from "../validators/accountGrp.schema.js";
 
-const accountService = new AccountService(
-  AppDataSource.getRepository(Account),
-  AppDataSource.getRepository(AccountGroups),
-  AppDataSource.getRepository(AccountGroupInfo),
-);
+// const accountService = new AccountService(
+//   AppDataSource.getRepository(Account),
+//   AppDataSource.getRepository(AccountGroups),
+//   AppDataSource.getRepository(AccountGroupInfo),
+// );
 const logger = AppLogger.getChildLogger("UserController");
 
 export const createAccount = catchAsync(async (req: Request, res: Response) => {

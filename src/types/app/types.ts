@@ -1,3 +1,4 @@
+import { DataSource } from "typeorm";
 import z from "zod";
 
 import {
@@ -5,7 +6,7 @@ import {
   getAccountByIdSchema,
   deleteAccountByIdSchema,
   updateAccountBalanceSchema,
-} from "../../validators/account.schema.ts";
+} from "../../validators/account.schema.js";
 import {
   accountGroupSchema,
   createAccountGroupsSchema,
@@ -15,7 +16,7 @@ import {
   getAcGroupInfoSchema,
   updateAccountGroupsSchema,
   updateAcGroupInfoSchema,
-} from "../../validators/accountGrp.schema.ts";
+} from "../../validators/accountGrp.schema.js";
 import {
   createBudgetSchema,
   getBudgetByIdSchema,
@@ -23,8 +24,10 @@ import {
   updateBudgetSchema,
   deleteBudgetSchema,
   deleteAllBudgetsForUserSchema,
-} from "../../validators/budgetplanning.schema.ts";
+} from "../../validators/budgetplanning.schema.js";
+import { envSchema } from "../../validators/env.schema.js";
 import {
+  createTransactionSchema,
   deleteOperationSchema,
   deleteOtoSchema,
   deleteTransactionSchema,
@@ -34,14 +37,33 @@ import {
   getOtoByIdSchema,
   getOtoSchema,
   getTransactionsSchema,
+  transactionMainSchema,
+  updateOperationByIdSchema,
+  updateOtoByIdSchema,
   updateTransactionSchema,
-} from "../../validators/transaction.schema.ts";
+} from "../../validators/transaction.schema.js";
 import {
   createUserSchema,
   deleteUserByIdSchema,
   getUserByIdSchema,
   updateUserByIdSchema,
-} from "../../validators/user.schema.ts";
+} from "../../validators/user.schema.js";
+import {
+  createScopeSchema,
+  deleteHeaderSchema,
+  deleteWorkbenchSchema,
+  getAllHeaderSchema,
+  getHeaderSchema,
+  headerSchema,
+  updateHeaderSchema,
+  updateWorkbenchSchema,
+} from "../../validators/workbench.schema.js";
+
+/***
+ * ============================
+ * GENERIC
+ * ============================
+ */
 
 export interface BaseTypes {
   id: string;
@@ -50,6 +72,18 @@ export interface BaseTypes {
   createdBy: string;
   modifiedBy: string;
 }
+
+export type Config = z.infer<typeof envSchema>;
+
+export type ResponseObject<T> =
+  | { success: true; data: T | T[] | Record<string, T> }
+  | { success: false; error: string; code?: number };
+
+/***
+ * ============================
+ * ACCOUNT SERVICE
+ * ============================
+ */
 
 export interface AccountTypes extends BaseTypes {
   accountId: string;
@@ -68,6 +102,14 @@ export type DeleteAccountByIdInput = z.infer<typeof deleteAccountByIdSchema>;
 export type UpdateAccountBalanceInput = z.infer<
   typeof updateAccountBalanceSchema
 >;
+export type getAcBalancesReturnTypes = Pick<
+  AccountTypes,
+  "accountId" | "balance"
+>[];
+export type getAccountBalancesTypes = {
+  userId: AccountTypes["userId"];
+  accountIds: AccountTypes["accountId"][];
+};
 
 export type AccountGroupsTypes = z.infer<typeof accountGroupSchema>;
 export type createAccountGroupsType = z.infer<typeof createAccountGroupsSchema>;
@@ -84,6 +126,12 @@ export type AttributeMasterTypes = {
   attribute_value: string;
 };
 
+/***
+ * ============================
+ * VALIDATION SERVICE
+ * ============================
+ */
+
 export type AuditValidationsTypes = {
   auditId: string;
   userId: string;
@@ -94,6 +142,11 @@ export type AuditValidationsTypes = {
   dataType: string;
 };
 
+/***
+ * ============================
+ * AUTH SERVICE
+ * ============================
+ */
 export interface AuthTypes extends BaseTypes {
   userId: string;
   password: string;
@@ -112,12 +165,11 @@ export interface LoginObjectTypes {
   refreshToken?: string;
 }
 
-export type Config = z.infer<typeof envSchema>;
-
-export type ResponseObject<T> =
-  | { success: true; data: T | T[] | Record<string, T> }
-  | { success: false; error: string; code?: number };
-
+/***
+ * ============================
+ * TRANSACTION SERVICE
+ * ============================
+ */
 export interface OperationTypes extends BaseTypes {
   operationId: string;
   userId: string;
@@ -169,6 +221,11 @@ export type deleteOtoTypes = z.infer<typeof deleteOtoSchema>;
 // export type TransactionReturn<T> = T extends any[]
 //   ? Transaction[]
 //   : Transaction;
+
+export type createTransactionTypes = z.infer<typeof createTransactionSchema>;
+export type createTransactionReturnTypes = z.infer<
+  typeof transactionMainSchema
+>;
 export type getTransactionTypes = z.infer<typeof getTransactionsSchema>;
 export type updateTransactionTypes = z.infer<typeof updateTransactionSchema>;
 export type deleteTransactionTypes = z.infer<typeof deleteTransactionSchema>;
@@ -191,7 +248,7 @@ export interface UserTypes extends BaseTypes {
   dateCreated: Date;
   dateModified: Date;
   status: string;
-  userSecurity?: UserSecTypes;
+  userSecurity?: AuthTypes;
 }
 
 export type getUserByIdInput = z.infer<typeof getUserByIdSchema>;
@@ -215,6 +272,11 @@ export type WorkingTransactionTypes = {
   transactionType: string;
 };
 
+/***
+ * ============================
+ * BUDGET SERVICE
+ * ============================
+ */
 export interface BudgetTypes extends BaseTypes {
   budgetId: string;
   userId: string;
@@ -235,3 +297,42 @@ export type deleteBudgetTypes = z.infer<typeof deleteBudgetSchema>;
 export type deleteAllBudgetsForUserTypes = z.infer<
   typeof deleteAllBudgetsForUserSchema
 >;
+
+/***
+ * ============================
+ * WORKBENCH SERVICE
+ * ============================
+ */
+
+export type headerTypes = z.infer<typeof headerSchema>;
+export type createScopeTypes = z.infer<typeof createScopeSchema>;
+export type createHeaderTypes = createScopeTypes;
+export interface createWorkbenchTypes extends createScopeTypes {
+  wbId: string;
+  userId: string;
+}
+export interface transactionDataItem {
+  transactionDate: OtoTypes["operationDate"];
+  accountId: OtoTypes["accountId"];
+  dataType: OtoTypes["dataType"];
+  operatingAmount: OtoTypes["operatingAmount"];
+  operationType: OtoTypes["operationType"];
+  [key: string]: unknown;
+}
+export interface workbenchEngineTypes {
+  // generatedTransactionData: GenerateTransactionsView[];
+  transactionData: transactionDataItem[];
+  accBalanceMap: Map<string, number>;
+  // wbId: string;
+}
+export type updateHeaderTypes = z.infer<typeof updateHeaderSchema>;
+export type getHeaderTypes = z.infer<typeof getHeaderSchema>;
+export type getAllHeaderTypes = z.infer<typeof getAllHeaderSchema>;
+export type deleteHeaderTypes = z.infer<typeof deleteHeaderSchema>;
+export type updateWorkbenchTypes = z.infer<typeof updateWorkbenchSchema>;
+export type deleteWorkbenchTypes = z.infer<typeof deleteWorkbenchSchema>;
+export type EntityColumn = ReturnType<
+  DataSource["getMetadata"]
+>["columns"][number];
+export type isScopeDirtyTypes = Pick<headerTypes, "wbId" | "userId">;
+export type publishWorkbenchTypes = Pick<headerTypes, "wbId" | "userId">;

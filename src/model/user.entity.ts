@@ -1,6 +1,7 @@
 import { Column, Entity, Unique } from "typeorm";
 
 import { BaseEntity } from "./base.entity.js";
+import { RecordStatus } from "../enums/enum.js";
 
 @Entity("users")
 @Unique(["userId"])
@@ -17,6 +18,6 @@ export class User extends BaseEntity {
   @Column({ name: "email", length: 100 })
   email!: string;
 
-  @Column({ name: "status", length: 1 })
+  @Column({ name: "status", length: 1, default: RecordStatus.NEW })
   status!: string;
 }

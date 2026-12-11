@@ -1,18 +1,13 @@
 import { Request, Response } from "express";
 
-import { AppDataSource } from "../data-source.js";
 import { RecordStatus } from "../enums/enum.js";
 import { validateRequest } from "../middlewares/validate.middleware.js";
-import { GenerateTransactionsView } from "../model/generate-transactions.view.js";
-import { OneTimeOperation } from "../model/one-time-operation.entity.js";
-import { Operations } from "../model/operations.entity.js";
-import { Transaction } from "../model/transaction.entity.js";
+import { transactionService } from "../serviceContainer.js";
 import { AppLogger } from "../services/logger.service.js";
-import { TransactionService } from "../services/transaction.service.js";
 import { OperationTypes, OtoTypes } from "../types/app/types.js";
-import { catchAsync } from "../utils/catchAsync.js";
-import { generateNewID } from "../utils/generateID.js";
-import { sendResponseJSON } from "../utils/send-res.util.js";
+import { catchAsync } from "../utils/catchAsync.util.js";
+import { generateNewID } from "../utils/generateID.util.js";
+import { sendResponseJSON } from "../utils/sendRes.util.js";
 import {
   createOperationSchema,
   createOtoSchema,
@@ -30,12 +25,12 @@ import {
   updateTransactionSchema,
 } from "../validators/transaction.schema.js";
 
-const transactionService = new TransactionService(
-  AppDataSource.getRepository(Operations),
-  AppDataSource.getRepository(OneTimeOperation),
-  AppDataSource.getRepository(Transaction),
-  AppDataSource.getRepository(GenerateTransactionsView),
-);
+// const transactionService = new TransactionService(
+//   AppDataSource.getRepository(Operations),
+//   AppDataSource.getRepository(OneTimeOperation),
+//   AppDataSource.getRepository(Transaction),
+//   AppDataSource.getRepository(GenerateTransactionsView),
+// );
 const logger = AppLogger.getChildLogger("TransactionController");
 
 export const createOperation = catchAsync(
@@ -54,7 +49,7 @@ export const createOperation = catchAsync(
       sendResponseJSON(res, 201, operation);
     } else {
       const createOperationData = validateRequest(createOperationSchema, {
-        operationId: generateNewID("OP"),
+        operationId: generateNewID("OT"),
         createdBy: req.user?.userId,
         modifiedBy: req.user?.userId,
         status: RecordStatus.NEW,
@@ -144,18 +139,11 @@ export const createTransaction = catchAsync(
       transactionId: generateNewID("TS"),
       ...req.body,
     });
-    let createdTransactions;
 
-    // Use a type guard to help TypeScript resolve the correct overload
-    if (Array.isArray(createTransactionData)) {
-      createdTransactions = await transactionService.createTransaction(
-        createTransactionData,
-      );
-    } else {
-      createdTransactions = await transactionService.createTransaction(
-        createTransactionData,
-      );
-    }
+    const createdTransactions = await transactionService.createTransaction(
+      createTransactionData,
+    );
+
     sendResponseJSON(res, 200, createdTransactions);
   },
 );

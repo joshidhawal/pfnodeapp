@@ -17,6 +17,8 @@ import { Account } from "../model/account.entity.js";
 import {
   AccountTypes,
   DeleteAccountByIdInput,
+  getAcBalancesReturnTypes,
+  getAccountBalancesTypes,
   GetAccountByIdInput,
   UpdateAccountBalanceInput,
   UpdateAccountByIdInput,
@@ -192,6 +194,7 @@ export class AccountService {
         groupId: data.groupId,
         groupName: data.groupName,
         status: data.status,
+        userId: data.userId,
       };
 
       const newAccountGroupData =
@@ -277,6 +280,28 @@ export class AccountService {
     }
   }
 
+  async getAccountBalances(
+    data: getAccountBalancesTypes,
+  ): Promise<getAcBalancesReturnTypes> {
+    try {
+      const where: FindOptionsWhere<Account> = {
+        status: Not(RecordStatus.DELETED),
+        userId: data.userId,
+      };
+      if (!!data.accountIds) where.accountId = In(data.accountIds);
+      return await this.accountRepository.find({
+        where: where,
+        select: ["accountId", "balance"],
+      });
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw new AppError("Internal Server Error", 500, error);
+      } else {
+        throw new AppError("Internal Server Error", 500);
+      }
+    }
+  }
+
   async updateAccountGroup(
     data: updateAccountGroupsType,
   ): Promise<AccountGroups[]> {
@@ -312,9 +337,9 @@ export class AccountService {
     data: updateAcGroupInfoType,
   ): Promise<AccountGroupInfo> {
     try {
-      const groupInfo = await this.getAcGroupInfo(data.groupId);
-
-      Object.assign(groupInfo, data);
+      const { groupId, ...newdata } = data;
+      const groupInfo = await this.getAcGroupInfo(groupId);
+      Object.assign(groupInfo, newdata);
 
       if (groupInfo.status === RecordStatus.NEW)
         groupInfo.status = RecordStatus.MODIFIED;

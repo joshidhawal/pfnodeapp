@@ -1,14 +1,12 @@
 import { Request, Response } from "express";
 
-import { AppDataSource } from "../data-source.js";
 import { RecordStatus } from "../enums/enum.js";
 import { validateRequest } from "../middlewares/validate.middleware.js";
-import { User } from "../model/user.entity.js";
+import { userService } from "../serviceContainer.js";
 import { AppLogger } from "../services/logger.service.js";
-import { UserService } from "../services/user.service.js";
 import { UserTypes } from "../types/app/types.js";
-import { catchAsync } from "../utils/catchAsync.js";
-import { sendResponseJSON } from "../utils/send-res.util.js";
+import { catchAsync } from "../utils/catchAsync.util.js";
+import { sendResponseJSON } from "../utils/sendRes.util.js";
 import {
   createUserSchema,
   deleteUserByIdSchema,
@@ -16,8 +14,8 @@ import {
   updateUserByIdSchema,
 } from "../validators/user.schema.js";
 
-const userRepository = AppDataSource.getRepository(User);
-const userService = new UserService(userRepository);
+// const userRepository = AppDataSource.getRepository(User);
+// const userService = new UserService(userRepository);
 const logger = AppLogger.getChildLogger("UserController");
 
 export const createUser = catchAsync(async (req: Request, res: Response) => {

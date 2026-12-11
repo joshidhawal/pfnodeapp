@@ -3,12 +3,17 @@ import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { Account } from "./account.entity.js";
 import { BaseEntity } from "./base.entity.js";
 import { User } from "./user.entity.js";
+import { RecordStatus } from "../enums/enum.js";
+import { round4 } from "../utils/math.util.js";
 
 @Entity("transaction")
 @Unique(["transactionId"])
 export class Transaction extends BaseEntity {
   @Column({ name: "transaction_id", length: 100 })
   transactionId!: string;
+
+  @Column({ name: "wb_id", length: 100 })
+  wbId!: string;
 
   @Column({ name: "transaction_date", type: "timestamptz" })
   transactionDate!: Date;
@@ -33,9 +38,9 @@ export class Transaction extends BaseEntity {
     scale: 4,
     transformer: {
       // What goes to the DB (keep as is or stringify)
-      to: (value: number) => value,
+      to: (value: number) => round4(value),
       // What comes out of the DB (automatically parse into a number)
-      from: (value: string) => (value ? parseFloat(value) : 0),
+      from: (value: string) => (value ? round4(parseFloat(value)) : 0),
     },
   })
   initialAmount!: number;
@@ -43,7 +48,10 @@ export class Transaction extends BaseEntity {
   @Column({ name: "operation_type", length: 10 })
   operationType!: string;
 
-  @Column({ name: "status", length: 1 })
+  @Column({ name: "data_type", length: 10 })
+  dataType!: string;
+
+  @Column({ name: "status", length: 1, default: RecordStatus.NEW })
   status!: string;
 
   @Column("decimal", {
@@ -52,9 +60,9 @@ export class Transaction extends BaseEntity {
     scale: 4,
     transformer: {
       // What goes to the DB (keep as is or stringify)
-      to: (value: number) => value,
+      to: (value: number) => round4(value),
       // What comes out of the DB (automatically parse into a number)
-      from: (value: string) => (value ? parseFloat(value) : 0),
+      from: (value: string) => (value ? round4(parseFloat(value)) : 0),
     },
   })
   operatingAmount!: number;
@@ -65,13 +73,10 @@ export class Transaction extends BaseEntity {
     scale: 4,
     transformer: {
       // What goes to the DB (keep as is or stringify)
-      to: (value: number) => value,
+      to: (value: number) => round4(value),
       // What comes out of the DB (automatically parse into a number)
-      from: (value: string) => (value ? parseFloat(value) : 0),
+      from: (value: string) => (value ? round4(parseFloat(value)) : 0),
     },
   })
   endAmount!: number;
-
-  @Column({ name: "transaction_type", length: 10 })
-  transactionType!: string;
 }

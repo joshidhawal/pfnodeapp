@@ -12,7 +12,7 @@ import { UserService } from "./user.service.js";
 import config from "../config/env.js";
 import { RecordStatus } from "../enums/enum.js";
 import { UserAuth } from "../model/auth.entity.js";
-import { User } from "../model/user.entity.js";
+import { userService } from "../serviceContainer.js";
 import {
   AuthTypes,
   LoginObjectTypes,
@@ -27,12 +27,10 @@ export class AuthService {
   logger: Logger;
   // authRepository: Repository<UserAuth>;
 
-  constructor(
-    userRepository: Repository<User>,
-    private readonly authRepository: Repository<UserAuth>,
-  ) {
+  constructor(private readonly authRepository: Repository<UserAuth>) {
     this.logger = AppLogger.getChildLogger("AuthService");
-    this.userService = new UserService(userRepository);
+    // this.userService = new UserService(userRepository);
+    this.userService = userService;
   }
 
   verifyToken(token: string): JwtPayload {

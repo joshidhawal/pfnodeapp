@@ -3,14 +3,14 @@ import {
   Unique,
   Column,
   JoinColumn,
-  ManyToOne,
   OneToOne,
+  ManyToOne,
 } from "typeorm";
 
 import { AccountGroupInfo } from "./account-groups-info.entity.js";
-import { Account } from "./account.entity.js";
 import { BaseEntity } from "./base.entity.js";
 import { User } from "./user.entity.js";
+import { ScopeStatus, WbHeaderStatus } from "../enums/enum.js";
 
 @Entity("header")
 @Unique(["wbId"])
@@ -31,12 +31,12 @@ export class Header extends BaseEntity {
   @JoinColumn({ name: "user_id", referencedColumnName: "userId" })
   user!: User;
 
-  @Column({ name: "account_id" })
-  accountId!: string;
+  // @Column({ name: "account_id" })
+  // accountId!: string;
 
-  @ManyToOne(() => Account, { nullable: false })
-  @JoinColumn({ name: "account_id", referencedColumnName: "accountId" })
-  account!: Account;
+  // @ManyToOne(() => Account, { nullable: false })
+  // @JoinColumn({ name: "account_id", referencedColumnName: "accountId" })
+  // account!: Account;
 
   @Column({ name: "group_id" })
   groupId!: string;
@@ -45,6 +45,9 @@ export class Header extends BaseEntity {
   @JoinColumn({ name: "group_id", referencedColumnName: "groupId" })
   group!: AccountGroupInfo;
 
-  @Column({ name: "wb_status", length: 10 })
-  operationType!: string;
+  @Column({ name: "scope_status", length: 10, default: ScopeStatus.Saved })
+  scopeStatus!: string;
+
+  @Column({ name: "status", length: 10, default: WbHeaderStatus.New })
+  status!: string;
 }

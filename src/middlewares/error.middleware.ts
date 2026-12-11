@@ -8,7 +8,7 @@ import {
 import { AppLogger } from "../services/logger.service.js";
 import { AppError } from "../utils/error.util.js";
 import { getHttpStatusMessage } from "../utils/httpStatuscodes.util.js";
-import { sendResponseJSON } from "../utils/send-res.util.js";
+import { sendResponseJSON } from "../utils/sendRes.util.js";
 
 const errorHandler = (
   err: unknown,

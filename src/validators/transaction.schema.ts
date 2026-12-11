@@ -62,6 +62,7 @@ export const OtoMainSchema = z.object({
 
 export const transactionMainSchema = z.object({
   transactionId: z.string().nonempty("Transaction ID is required"),
+  wbId: z.string().nonempty("WbID is required"),
   transactionDate: z.coerce.date("Transaction Date is required."),
   userId: z.string().nonempty("User ID is required"),
   accountId: z.string().nonempty("Account ID is required"),
@@ -101,6 +102,7 @@ export const transactionMainSchema = z.object({
 
 export const singleTransactionSchema = transactionMainSchema.pick({
   transactionId: true,
+  wbId: true,
   transactionDate: true,
   userId: true,
   accountId: true,
@@ -229,40 +231,46 @@ export const getOperationSchema = OperationMainSchema.pick({
     }
   });
 
-export const getTransactionsSchema = z
-  .object({
-    userId: transactionMainSchema.shape.userId.array(),
-    accountId: transactionMainSchema.shape.accountId.array().optional(),
-    transactionId: transactionMainSchema.shape.transactionId.array().optional(),
-    startDate: OperationMainSchema.shape.startDate.optional(),
-    endDate: OperationMainSchema.shape.endDate.optional(),
-  })
-  .superRefine((data, ctx) => {
-    const hasStart = !!data.startDate;
-    const hasEnd = !!data.endDate;
+export const getTransactionsSchema = z.union([
+  z
+    .object({
+      userId: transactionMainSchema.shape.userId.array(),
+      accountId: transactionMainSchema.shape.accountId.array().optional(),
+      transactionId: transactionMainSchema.shape.transactionId
+        .array()
+        .optional(),
+      startDate: OperationMainSchema.shape.startDate.optional(),
+      endDate: OperationMainSchema.shape.endDate.optional(),
+    })
+    .superRefine((data, ctx) => {
+      const hasStart = !!data.startDate;
+      const hasEnd = !!data.endDate;
 
-    // Either both or neither
-    if (hasStart !== hasEnd) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["startDate"],
-        message: "startDate and endDate must be provided together",
-      });
-    }
+      // Either both or neither
+      if (hasStart !== hasEnd) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["startDate"],
+          message: "startDate and endDate must be provided together",
+        });
+      }
 
-    // Date range validation
-    if (
-      data.startDate &&
-      data.endDate &&
-      data.startDate.getTime() > data.endDate.getTime()
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "endDate must be greater than or equal to startDate",
-      });
-    }
-  });
+      // Date range validation
+      if (
+        data.startDate &&
+        data.endDate &&
+        data.startDate.getTime() > data.endDate.getTime()
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["endDate"],
+          message: "endDate must be greater than or equal to startDate",
+        });
+      }
+    })
+    .strict(),
+  transactionMainSchema.pick({ wbId: true, userId: true }).strict(),
+]);
 
 export const getOperationByIdSchema = OperationMainSchema.pick({
   operationId: true,
@@ -330,6 +338,7 @@ export const updateTransactionSchema = z.array(
   transactionMainSchema
     .pick({
       transactionId: true,
+      wbId: true,
       transactionDate: true,
       userId: true,
       accountId: true,

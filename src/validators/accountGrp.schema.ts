@@ -6,6 +6,7 @@ export const accountGroupSchema = z.object({
   groupId: z.string().nonempty("Group ID is required"),
   accountId: z.string().nonempty("Account ID is required"),
   groupName: z.string().nonempty("Group Name is required"),
+  userId: z.string().nonempty("Group Name is required"),
   status: z.string().default(RecordStatus.NEW),
   createdBy: z.string().nonempty("Created By is required"),
   modifiedBy: z.string().nonempty("Modified By is required"),
@@ -15,6 +16,7 @@ export const createAccountGroupsSchema = accountGroupSchema
   .pick({
     groupId: true,
     groupName: true,
+    userId: true,
     status: true,
     createdBy: true,
     modifiedBy: true,
